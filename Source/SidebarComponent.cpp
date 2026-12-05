@@ -309,6 +309,11 @@ namespace showmidi
 
             // the plugins have no expand button, so their buttons move up into its slot
             auto top_shift = sidebarType_ == SidebarType::sidebarFixed ? Y_PLAY_COLLAPSED - Y_SETTINGS : 0;
+            
+            // the narrow sidebar of an iPhone in portrait has no room for reset
+            // in the top row, so it goes above help, as in the collapsed sidebar
+            auto reset_x_expanded = owner_->getWidth() - resetSvg_->getWidth() - X_RESET_EXPANDED;
+            auto reset_in_top_row = expanded_ && reset_x_expanded >= X_VISUALIZATION_EXPANDED + barSvg_->getWidth();
 
             if (expanded_)
             {
@@ -323,9 +328,6 @@ namespace showmidi
                 
                 graphButton_->setBoundsForTouch(X_VISUALIZATION_EXPANDED, Y_VISUALIZATION_EXPANDED,
                                                 graphSvg_->getWidth(), graphSvg_->getHeight());
-                
-                resetButton_->setBoundsForTouch(owner_->getWidth() - resetSvg_->getWidth() - X_RESET_EXPANDED, Y_RESET_EXPANDED,
-                                                resetSvg_->getWidth(), resetSvg_->getHeight());
             }
             else
             {
@@ -340,7 +342,15 @@ namespace showmidi
                 
                 graphButton_->setBoundsForTouch(X_VISUALIZATION_COLLAPSED, Y_VISUALIZATION_COLLAPSED - top_shift,
                                                 graphSvg_->getWidth(), graphSvg_->getHeight());
-                
+            }
+            
+            if (reset_in_top_row)
+            {
+                resetButton_->setBoundsForTouch(reset_x_expanded, Y_RESET_EXPANDED,
+                                                resetSvg_->getWidth(), resetSvg_->getHeight());
+            }
+            else
+            {
                 resetButton_->setBoundsForTouch(X_RESET_COLLAPSED, owner_->getHeight() - resetSvg_->getHeight() - Y_RESET_COLLAPSED,
                                                 resetSvg_->getWidth(), resetSvg_->getHeight());
             }
@@ -355,7 +365,13 @@ namespace showmidi
 
             if (portViewport_.get())
             {
-                portViewport_->setBounds(0, Y_PORTLIST, getActiveWidth(), owner_->getHeight() - Y_PORTLIST - PORTLIST_BOTTOM_MARGIN);
+                auto bottom_margin = PORTLIST_BOTTOM_MARGIN;
+                if (expanded_ && !reset_in_top_row)
+                {
+                    // the same gap above reset as above help
+                    bottom_margin += Y_RESET_COLLAPSED + resetSvg_->getHeight() - Y_HELP - helpSvg_->getHeight();
+                }
+                portViewport_->setBounds(0, Y_PORTLIST, getActiveWidth(), owner_->getHeight() - Y_PORTLIST - bottom_margin);
                 portList_->setSize(getActiveWidth() - portViewport_->getScrollBarThickness(), std::max(portViewport_->getHeight(), portList_->getVisibleHeight()));
             }
             
