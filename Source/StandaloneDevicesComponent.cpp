@@ -238,13 +238,16 @@ namespace showmidi
             shownDevices_ = computeShownDevices();
             
             owner_->removeAllChildren();
+            // the columns keep the current height, so that a scrolled view
+            // doesn't show an empty area until the next render stretches them
+            auto height = std::max(owner_->getParentHeight(), owner_->getHeight());
             int position = 0;
             for (auto&& identifier : shownDevices_)
             {
                 auto component = midiDevices_[identifier];
                 if (component == nullptr) continue;
                 component->setBounds(Theme::MIDI_DEVICE_SPACING + position++ * (MidiDeviceComponent::getStandardWidth() + Theme::MIDI_DEVICE_SPACING), 0,
-                                     component->getStandardWidth(), owner_->getParentHeight());
+                                     component->getStandardWidth(), height);
                 owner_->addAndMakeVisible(component);
             }
             
@@ -260,6 +263,13 @@ namespace showmidi
             
             MidiDeviceInfoComparator comparator;
             devices.sort(comparator);
+            
+            // this is polled several times a second, and a layout puts every
+            // column back at the top, which flashes a scrolled view
+            if (devices == knownDevices_)
+            {
+                return;
+            }
             
             // every connected device gets a component, hidden ones included:
             // they keep listening so the sidebar activity indicators work and
