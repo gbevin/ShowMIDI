@@ -34,10 +34,14 @@ namespace showmidi
             layout_ = std::make_unique<MainLayoutComponent>(&SMApp, main_.get(), MainLayoutType::layoutStandalone, main_.get());
             owner_->setUsingNativeTitleBar(true);
             
-            owner_->setContentNonOwned(layout_.get(), true);
 #if JUCE_IOS
+            // the window stays full screen, so that JUCE keeps it covering the
+            // screen as it rotates, and the content sits inside the safe area
+            owner_->setContentNonOwned(layout_.get(), false);
+            owner_->setBackgroundColour(Colours::black);
             owner_->setFullScreen(true);
 #else
+            owner_->setContentNonOwned(layout_.get(), true);
             owner_->setResizable(true, true);
             owner_->centreWithSize(owner_->getWidth(), owner_->getHeight());
 #endif
@@ -73,17 +77,33 @@ namespace showmidi
     void StandaloneWindow::updatePosition()
     {
 #if JUCE_IOS
-        auto display = Desktop::getInstance().getDisplays().getPrimaryDisplay();
-        auto& user_area = display->userArea;
-        auto& safe_insets = display->safeAreaInsets;
-        setBounds(user_area.getX() + safe_insets.getLeft(), user_area.getY() + safe_insets.getTop(),
-                  user_area.getWidth() - safe_insets.getLeftAndRight(), user_area.getHeight() - safe_insets.getTopAndBottom());
-        if (pimpl_.get() && isVisible())
+        if (!isFullScreen())
         {
-            pimpl_->layout_->setBounds(0, 0, getWidth(), getHeight());
-            pimpl_->layout_->resized();
+            setFullScreen(true);
+        }
+        layoutContent();
+        if (auto content = getContentComponent())
+        {
+            content->resized();
         }
 #endif
+    }
+    
+    // JUCE calls this through resized() and moved() while the window is still
+    // being built, before pimpl_ exists, so it only uses the content component
+    void StandaloneWindow::layoutContent()
+    {
+        auto content = getContentComponent();
+        if (content == nullptr)
+        {
+            return;
+        }
+        
+        auto area = getLocalBounds();
+#if JUCE_IOS
+        area = Desktop::getInstance().getDisplays().getPrimaryDisplay()->safeAreaInsets.subtractedFrom(area);
+#endif
+        content->setBounds(area);
     }
 
     void StandaloneWindow::moved()
@@ -93,14 +113,20 @@ namespace showmidi
         updatePosition();
     };
     
+    // the displays changed, as they do when an iPhone or iPad rotates, which
+    // moves the safe area
+    void StandaloneWindow::parentSizeChanged()
+    {
+        DocumentWindow::parentSizeChanged();
+        
+        layoutContent();
+    };
+    
     void StandaloneWindow::resized()
     {
         DocumentWindow::resized();
         
-        if (pimpl_.get() && isVisible())
-        {
-            pimpl_->layout_->setBounds(0, 0, getWidth(), getHeight());
-        }
+        layoutContent();
     };
     
     void StandaloneWindow::closeButtonPressed() { pimpl_->closeButtonPressed(); }

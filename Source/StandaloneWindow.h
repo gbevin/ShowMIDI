@@ -29,6 +29,7 @@ namespace showmidi
 
         void updatePosition();
         void moved() override;
+        void parentSizeChanged() override;
         void resized() override;
         void closeButtonPressed() override;
         
@@ -36,6 +37,8 @@ namespace showmidi
         
         struct Pimpl;
     private:
+        void layoutContent();
+        
         std::unique_ptr<Pimpl> pimpl_;
 
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (StandaloneWindow)
