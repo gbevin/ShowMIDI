@@ -27,7 +27,8 @@ jobs:
       matrix:
         include:
           - { os: macos-latest,   name: macOS }
-          - { os: ubuntu-latest,  name: Linux }
+          # the same Ubuntu as the release build, whose binaries need its glibc or newer
+          - { os: ubuntu-24.04,   name: Linux }
           - { os: windows-latest, name: Windows }
 
     steps:

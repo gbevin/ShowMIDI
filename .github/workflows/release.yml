@@ -317,7 +317,8 @@ jobs:
     name: Linux package
     needs: version
     if: github.event_name == 'push' || inputs.platforms == 'all' || inputs.platforms == 'linux'
-    runs-on: ubuntu-latest
+    # the binaries need this Ubuntu's glibc or newer, so they keep running on Ubuntu 24.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v5
