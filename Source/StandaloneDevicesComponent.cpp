@@ -264,8 +264,8 @@ namespace showmidi
             MidiDeviceInfoComparator comparator;
             devices.sort(comparator);
             
-            // this is polled several times a second, and a layout puts every
-            // column back at the top, which flashes a scrolled view
+            // this is polled several times a second, and a layout also sets the
+            // window width, which would undo the user resizing the window
             if (devices == knownDevices_)
             {
                 return;
