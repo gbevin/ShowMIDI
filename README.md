@@ -120,7 +120,7 @@ git submodule update --init --recursive JUCE libs/clap-juce-extensions
 
 The third submodule, `libs/vst2`, holds the VST2 SDK. Steinberg doesn't allow it to be distributed, so that repository is private and can't be cloned. Leave it out, as above, and build every format except VST2.
 
-JUCE needs a patch for MIDI on Linux, which you apply from the root of the repository with:
+JUCE needs patches for MIDI on Linux, macOS and iOS, which you apply from the root of the repository with:
 
 ```
 ./Scripts/apply-juce-patches.sh

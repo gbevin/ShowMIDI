@@ -43,6 +43,11 @@ jobs:
         run: git submodule update --init --recursive JUCE libs/clap-juce-extensions
 
       # ---------------------------------------------------------------- macOS
+      - name: Patch the JUCE submodule (macOS)
+        if: runner.os == 'macOS'
+        # JUCE is a submodule, so its patches are applied to the checkout
+        run: ./Scripts/apply-juce-patches.sh
+
       - name: Build (macOS)
         if: runner.os == 'macOS'
         # the runners have no signing identity, so the generated signing step

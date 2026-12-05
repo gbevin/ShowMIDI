@@ -42,6 +42,7 @@ namespace showmidi
 
         void handleIncomingMidiMessage(const MidiMessage&);
         Time getLastActivityTime() const;
+        bool hasActivitySinceReset() const;
         
         bool isInterestedInFileDrag(const StringArray&) override;
         void filesDropped(const StringArray&, int, int) override;

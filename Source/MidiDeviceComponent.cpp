@@ -160,6 +160,7 @@ namespace showmidi
         {
             const auto t = Time::getCurrentTime();
             lastActivityMillis_ = t.toMilliseconds();
+            activitySinceReset_ = true;
             
             if (msg.isSysEx())
             {
@@ -1591,6 +1592,7 @@ namespace showmidi
             const std::lock_guard<std::mutex> lock2(historyLock_);
             channels_.reset();
             pausedChannels_.reset();
+            activitySinceReset_ = false;
         }
         
         bool isInterestedInFileDrag(const StringArray& files)
@@ -1629,6 +1631,7 @@ namespace showmidi
         Time lastRender_;
         // written by the MIDI thread, read by the message thread
         std::atomic<int64> lastActivityMillis_ { Time::currentTimeMillis() };
+        std::atomic_bool activitySinceReset_ { false };
         bool paused_ { false };
         
         ActiveChannels channels_;
@@ -1663,6 +1666,7 @@ namespace showmidi
 
     void MidiDeviceComponent::handleIncomingMidiMessage(const MidiMessage& m)   { pimpl_->handleIncomingMidiMessage(nullptr, m); };
     Time MidiDeviceComponent::getLastActivityTime() const                       { return Time(pimpl_->lastActivityMillis_.load()); };
+    bool MidiDeviceComponent::hasActivitySinceReset() const                     { return pimpl_->activitySinceReset_.load(); };
     bool MidiDeviceComponent::isInterestedInFileDrag(const StringArray& f)      { return pimpl_->isInterestedInFileDrag(f); }
     void MidiDeviceComponent::filesDropped(const StringArray& f, int x, int y)  { pimpl_->filesDropped(f, x, y); }
 }

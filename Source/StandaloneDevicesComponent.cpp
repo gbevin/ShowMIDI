@@ -85,8 +85,15 @@ namespace showmidi
                                    "Either no devices are connected, or all connected devices are hidden in the settings.");
                     if (SMApp.getSettings().isAutoHideInactiveDevices() && midiDevices_.size() > 0)
                     {
-                        message = "No MIDI devices are active.\n\n"
-                                  "Devices without recent MIDI activity are hidden automatically, they reappear as soon as MIDI arrives.";
+                        message = "No MIDI devices are active.\n\n";
+                        if (SMApp.getSettings().getTimeoutDelay() == 0)
+                        {
+                            message += "Devices without MIDI since the last clear are hidden automatically, they reappear as soon as MIDI arrives.";
+                        }
+                        else
+                        {
+                            message += "Devices without recent MIDI activity are hidden automatically, they reappear as soon as MIDI arrives.";
+                        }
                     }
                     g.drawMultiLineText(message, Theme::MIDI_DEVICE_SPACING + 23, 24, MidiDeviceComponent::getStandardWidth() - 46);
                 }
@@ -188,7 +195,8 @@ namespace showmidi
         // a device column is shown when the user hasn't hidden it, and, if
         // idle devices hide automatically, when it's pinned or had activity
         // recently (twice the message timeout, so a column lingers a bit
-        // after its last message faded)
+        // after its last message faded); messages that never time out keep
+        // a column until its data is cleared
         bool isDeviceShown(const String& identifier, MidiDeviceComponent* component)
         {
             auto& settings = SMApp.getSettings();
@@ -203,7 +211,7 @@ namespace showmidi
             auto timeout = settings.getTimeoutDelay();
             if (timeout == 0)
             {
-                return true;
+                return component->hasActivitySinceReset();
             }
             return (Time::getCurrentTime() - component->getLastActivityTime()).inSeconds() <= timeout * 2;
         }

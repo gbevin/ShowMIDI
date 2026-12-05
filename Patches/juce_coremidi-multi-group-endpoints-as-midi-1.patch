@@ -1,0 +1,23 @@
+diff --git a/modules/juce_audio_devices/native/juce_CoreMidi_mac.mm b/modules/juce_audio_devices/native/juce_CoreMidi_mac.mm
+index 70c37d883..5649d6a91 100644
+--- a/modules/juce_audio_devices/native/juce_CoreMidi_mac.mm
++++ b/modules/juce_audio_devices/native/juce_CoreMidi_mac.mm
+@@ -1037,6 +1037,18 @@ struct CoreMidiHelpers
+                 const auto srcIds = getGroupIdentifiers (dev, ump::IOKind::src);
+                 const auto dstIds = getGroupIdentifiers (dev, ump::IOKind::dst);
+ 
++                // A device whose endpoints each span several groups, as a CoreMIDI network
++                // session's single endpoint does, has no endpoint for a group alone, so none of
++                // its groups would be offered as a MIDI 1.0 device. It's left to the search for
++                // endpoints that aren't part of a UMP device below, which offers its endpoints.
++                const auto anyGroup = [] (const auto& ids)
++                {
++                    return std::any_of (ids.begin(), ids.end(), [] (const String& x) { return x.isNotEmpty(); });
++                };
++
++                if (! anyGroup (srcIds) && ! anyGroup (dstIds))
++                    continue;
++
+                 const auto info = std::invoke ([&]() -> std::optional<EndpointInfo>
+                 {
+                     if (src.has_value() && dst.has_value())
